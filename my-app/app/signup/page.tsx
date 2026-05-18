@@ -1,6 +1,36 @@
+'use client'
 import Link from "next/link";
-
+import { useState } from "react";
+import api from "../lib/axios_interceptor"
+import useStore from "../store/store";
 export default function SignupPage() {
+
+  const [error,seterror]=useState("")
+  
+  const [formData, setFormData] = useState({
+    username: "",
+    email: "",
+    password: "",
+    conform_password: "",
+  });
+
+  const setUser=useStore((state)=>state.setuser)
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    api.post("/register/", formData).then(response => {
+      setUser(response.data.user)
+      console.log("Signup successful:", response.data);
+    }).catch(error => {
+      console.error("Signup failed:", error);
+      seterror(error.response?.data?.error || "An error occurred during signup.");
+    });
+  };
+
   return (
     <main className="min-h-screen w-full bg-linear-to-b from-blue-50 to-gray-100 px-4 py-10">
       <section className="mx-auto flex w-full max-w-md flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -9,16 +39,19 @@ export default function SignupPage() {
           <p className="text-sm text-gray-600">Join TechX and get personalized updates.</p>
         </div>
 
-        <form className="flex flex-col gap-4">
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <div className="flex flex-col gap-1">
-            <label htmlFor="name" className="text-sm font-medium text-gray-700">
+            <label htmlFor="username" className="text-sm font-medium text-gray-700">
               Full Name
             </label>
             <input
-              id="name"
+              id="username"
               type="text"
               placeholder="Enter your name"
               className="h-11 rounded-lg border border-gray-300 px-3 text-sm text-gray-900 outline-none transition focus:border-blue-500"
+              value={formData.username}
+              onChange={handleChange}
+              name="username"
             />
           </div>
 
@@ -31,6 +64,9 @@ export default function SignupPage() {
               type="email"
               placeholder="you@example.com"
               className="h-11 rounded-lg border border-gray-300 px-3 text-sm text-gray-900 outline-none transition focus:border-blue-500"
+              value={formData.email}
+              onChange={handleChange}
+              name="email"
             />
           </div>
 
@@ -43,6 +79,23 @@ export default function SignupPage() {
               type="password"
               placeholder="Create a password"
               className="h-11 rounded-lg border border-gray-300 px-3 text-sm text-gray-900 outline-none transition focus:border-blue-500"
+              value={formData.password}
+              onChange={handleChange}
+              name="password"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="conform_password" className="text-sm font-medium text-gray-700">
+              Confirm Password
+            </label>
+            <input
+              id="conform_password"
+              type="password"
+              placeholder="Confirm your password"
+              className="h-11 rounded-lg border border-gray-300 px-3 text-sm text-gray-900 outline-none transition focus:border-blue-500"
+              value={formData.conform_password}
+              onChange={handleChange}
+              name="conform_password"
             />
           </div>
 
@@ -53,12 +106,16 @@ export default function SignupPage() {
             Sign up
           </button>
         </form>
-
+        
+        
         <p className="text-center text-sm text-gray-600">
           Already have an account?{" "}
           <Link href="/login" className="font-medium text-blue-600 hover:text-blue-700">
             Login
           </Link>
+        </p>
+        <p className="text-center text-sm text-red-600">
+          {error}
         </p>
       </section>
     </main>

@@ -1,6 +1,6 @@
 from rest_framework.serializers import ModelSerializer,SerializerMethodField
 from rest_framework import serializers
-from .models import Product,ProductSpecification,ProductImage,SpecificationType
+from .models import Product,ProductSpecification,ProductImage,SpecificationType,User
 
 class SpecTypeSerilaizer(ModelSerializer):
     class Meta:
@@ -28,15 +28,27 @@ class ProductSerializer(ModelSerializer):
         fields='__all__'
 
     def get_specs(self,obj):
-        
         return [spec.value for spec in obj.specifications.all()]
     def get_img(self,obj):
         return [img.image_url for img in obj.images.all()]
     
     
-                
-               
-        
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+    conform_password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password','conform_password']
+
+    def create(self, validated_data):
+        print(validated_data)
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
+        return user
         
 
     

@@ -14,7 +14,7 @@ class Command(BaseCommand):
                 products=Product.objects.get(name=i['title'])
                 k=0
                 for j in i['specs']:
-                    specs_type=SpecificationType.objects.get(name=specs[k])
+                    specs_type=SpecificationType.objects.get_or_create(name=specs[k],category=products.category)[0]
                     k+=1
                     ProductSpecification.objects.create(
                         product=products,

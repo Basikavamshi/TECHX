@@ -19,7 +19,7 @@ from django.urls import include, path
 from django.conf.urls.static import static
 from django.conf import settings
 from rest_framework.routers import DefaultRouter
-from backend_app.views import Products_Template,ProductSearchView,SearchSuggestion
+from backend_app.views import Products_Template,ProductSearchView,SearchSuggestion,RefreshView,LogoutView,LoginView,RegisterView
 
 router=DefaultRouter()
 router.register('products',Products_Template,basename='products')
@@ -29,6 +29,10 @@ urlpatterns = [
     path('api/', include(router.urls)),
     path('api/search/', ProductSearchView.as_view(), name='product-search'),
     path('api/suggestion/', SearchSuggestion.as_view(), name='product-suggestion'),
+    path("login/", LoginView.as_view()),
+    path("refresh/", RefreshView.as_view()),
+    path("logout/", LogoutView.as_view()),
+    path("register/", RegisterView.as_view()),
 
 ]
 

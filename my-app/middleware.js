@@ -1,0 +1,21 @@
+import { NextResponse } from "next/server";
+import { useStore } from "zustand";
+
+export function middleware(request) {
+    const token = request.cookies.get("access_token")?.value;
+    console.log(token)
+    console.log("middleware")
+
+    if (request.nextUrl.pathname.startsWith("/login") && token) {
+        return NextResponse.redirect(new URL("/", request.url));
+    }
+    if (request.nextUrl.pathname.startsWith("/signup") && token) {
+        return NextResponse.redirect(new URL("/", request.url));
+    }
+    if (request.nextUrl.pathname.startsWith("/dashboard") && !token) {
+        return NextResponse.redirect(new URL("/login", request.url));
+    }
+    return NextResponse.next();
+
+   
+}

@@ -211,19 +211,20 @@ function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any;
                             <div>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-camera-icon lucide-camera"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
                             </div>
-                            <span className='text-[0.8em] sm2:text-[1.1em] text-gray-600'>{mobile["specs"][1]}</span>
+                            <span className='text-[0.8em] sm2:text-[1.1em] text-gray-600'>{mobile["specs"][2]}</span>
                          </div>
                          <div className='flex flex-row items-center gap-2'>
                             <div>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-battery-charging-icon lucide-battery-charging"><path d="M11 6h-1a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/><path d="M13 6h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1"/><path d="M8.5 10L11.5 6L10.5 6L13.5 10L12.5 10L15.5 14L14.5 14L17.5 18"/></svg>
                             </div>
-                            <span className='text-[0.8em] sm2:text-[1.1em] text-gray-600'>{mobile["specs"][2]}</span>
+                            <span className='text-[0.8em] sm2:text-[1.1em] text-gray-600'>{mobile["specs"][3]}</span>
                          </div>
                         
                          <div className='flex flex-row items-center gap-2'>
                             <div>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-cloud-icon lucide-monitor-cloud"><path d="M11 13a3 3 0 1 1 2.83-4H14a2 2 0 0 1 0 4z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg>                            </div>
-                            <span className='text-[0.8em] sm2:text-[1.1em] text-gray-600'>{mobile["specs"][3]}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-cloud-icon lucide-monitor-cloud"><path d="M11 13a3 3 0 1 1 2.83-4H14a2 2 0 0 1 0 4z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg>                            
+                            </div>
+                            <span className='text-[0.8em] sm2:text-[1.1em] text-gray-600'>{mobile["specs"][1]}</span>
                          </div>
                     </div>
                     <div className='flex flex-row justify-between items-center p-2 pt-0 gap-4 '>

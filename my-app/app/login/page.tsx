@@ -1,6 +1,50 @@
+'use client'
 import Link from "next/link";
-
+import { useState } from "react";
+import api from "../lib/axios_interceptor"
+import useStore from "../store/store";
+import { useEffect } from "react";
 export default function LoginPage() {
+
+  const setUser =
+      useStore((state) => state.setuser);
+    
+  const user=useStore((state) => state.user) ;
+  
+  const [formData, setFormData] = useState({
+    email: "",
+    password: ""
+  });
+  
+  const [error,setError]=useState("");
+
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+  };
+  
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    api.post("/login/", formData).then(response => {
+      setUser(response.data.user);
+      console.log("Login successful:", response.data.user);
+    }).catch(error => {
+      setError("Invalid email or password");
+      console.log("Login error:", error);
+    });
+    
+  };
+
+  useEffect(() => {
+    console.log(user);
+  }, [user]);
+
+
   return (
     <main className="min-h-screen w-full bg-linear-to-b from-blue-50 to-gray-100 px-4 py-10">
       <section className="mx-auto flex w-full max-w-md flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -9,7 +53,7 @@ export default function LoginPage() {
           <p className="text-sm text-gray-600">Welcome back to TechX.</p>
         </div>
 
-        <form className="flex flex-col gap-4">
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <div className="flex flex-col gap-1">
             <label htmlFor="email" className="text-sm font-medium text-gray-700">
               Email
@@ -19,6 +63,9 @@ export default function LoginPage() {
               type="email"
               placeholder="you@example.com"
               className="h-11 rounded-lg border border-gray-300 px-3 text-sm text-gray-900 outline-none transition focus:border-blue-500"
+              value={formData.email}
+              onChange={handleChange}
+              name="email"
             />
           </div>
 
@@ -31,6 +78,9 @@ export default function LoginPage() {
               type="password"
               placeholder="Enter your password"
               className="h-11 rounded-lg border border-gray-300 px-3 text-sm text-gray-900 outline-none transition focus:border-blue-500"
+              value={formData.password}
+              onChange={handleChange}
+              name="password"
             />
           </div>
 
@@ -43,11 +93,15 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-sm text-gray-600">
-          Don&apos;t have an account?{" "}
+          Don't have an account?{" "}
           <Link href="/signup" className="font-medium text-blue-600 hover:text-blue-700">
             Sign up
           </Link>
         </p>
+        <p className="text-center text-sm text-red-600">
+          {error}
+        </p>
+      
       </section>
     </main>
   );

@@ -11,6 +11,11 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .elasticsearch_client import es
 from .utils import extracting_query_params
+from django.contrib.auth import authenticate
+from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.exceptions import AuthenticationFailed
+from .serializers import RegisterSerializer
 # Create your views here.
 
 
@@ -251,3 +256,113 @@ class SearchSuggestion(APIView):
         return Response({
             "results": suggestions
         })
+
+
+class LoginView(APIView):
+    def post(self, request):
+        email = request.data.get("email")
+        password = request.data.get("password")
+        print(email,password)
+        user = authenticate(email=email, password=password)
+        print(user)
+        if user is None:
+            return Response({"error": "Invalid credentials"}, status=401)
+
+        refresh = RefreshToken.for_user(user)
+
+        response = Response({"message": "Login successful","user":{
+            "username":user.username,
+            "email":user.email
+        }})
+
+        response.set_cookie(
+            key="access_token",
+            value=str(refresh.access_token),
+            httponly=True,
+            secure=False,
+            samesite="Lax"
+        )
+
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=False,
+            samesite="Lax"
+        )
+
+        return response
+    
+
+
+class RefreshView(APIView):
+    def post(self, request):
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if not refresh_token:
+            raise AuthenticationFailed("No refresh token")
+
+        try:
+            refresh = RefreshToken(refresh_token)
+            access_token = str(refresh.access_token)
+        except:
+            raise AuthenticationFailed("Invalid refresh token")
+
+        response = Response({"message": "Token refreshed"})
+
+        response.set_cookie(
+            key="access_token",
+            value=access_token,
+            httponly=True,
+            secure=False,
+            samesite="Lax"
+        )
+
+        return response
+    
+class LogoutView(APIView):
+    def post(self, request):
+        response = Response({"message": "Logged out"})
+
+        response.delete_cookie("access_token")
+        response.delete_cookie("refresh_token")
+
+        return response
+
+class RegisterView(APIView):
+    def post(self, request):
+        print(request.data)
+        serializer = RegisterSerializer(data=request.data)
+        
+        if serializer.is_valid():
+            user = serializer.save()
+            
+            # 🔥 Generate tokens immediately
+            refresh = RefreshToken.for_user(user)
+
+            response = Response({"message": "user Registered and logged in","user":{
+            "username":user.username,
+            "email":user.email
+        }})
+
+            # 🍪 Set cookies
+            response.set_cookie(
+                key="access_token",
+                value=str(refresh.access_token),
+                httponly=True,
+                secure=False,
+                samesite="Lax"
+            )
+
+            response.set_cookie(
+                key="refresh_token",
+                value=str(refresh),
+                httponly=True,
+                secure=False,
+                samesite="Lax"
+            )
+
+            return response
+        
+       
+        return Response({"erro":serializer.errors}, status=400)
