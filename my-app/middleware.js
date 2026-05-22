@@ -3,8 +3,7 @@ import { useStore } from "zustand";
 
 export function middleware(request) {
     const token = request.cookies.get("access_token")?.value;
-    console.log(token)
-    console.log("middleware")
+   
 
     if (request.nextUrl.pathname.startsWith("/login") && token) {
         return NextResponse.redirect(new URL("/", request.url));
@@ -14,6 +13,9 @@ export function middleware(request) {
     }
     if (request.nextUrl.pathname.startsWith("/dashboard") && !token) {
         return NextResponse.redirect(new URL("/login", request.url));
+    }
+    if (request.nextUrl.pathname.startsWith("/Reset_Password") && token) {
+        return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();
 

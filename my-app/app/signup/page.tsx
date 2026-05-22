@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useState } from "react";
 import api from "../lib/axios_interceptor"
 import useStore from "../store/store";
+import { useRouter } from "next/navigation";
 export default function SignupPage() {
 
   const [error,seterror]=useState("")
-  
+  const router=useRouter();
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -24,7 +25,7 @@ export default function SignupPage() {
     e.preventDefault();
     api.post("/register/", formData).then(response => {
       setUser(response.data.user)
-      console.log("Signup successful:", response.data);
+      router.push("/")
     }).catch(error => {
       console.error("Signup failed:", error);
       seterror(error.response?.data?.error || "An error occurred during signup.");

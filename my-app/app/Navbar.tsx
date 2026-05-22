@@ -52,14 +52,14 @@ function Navbar() {
 
 
   return (
-    <div className='sticky top-0 bg-white shadow-neutral-50 grid grid-cols-1 grid-rows-1  min-h-[fit_content] min-w-[200px]  w-full z-3'>
+    <div className='sticky top-0 bg-white  grid grid-cols-1 grid-rows-1  min-h-[fit_content] min-w-[200px]  w-full z-50'>
         <div className='grid grid-cols-[0.5fr_0.5fr] md:grid-cols-[0.5fr_0.5fr_0.5fr] grid-rows-1 h-14 w-full justify-between content-center align-middle items-center'>
             <div className='flex flex-row justify-start content-center align-middle items-center gap-2 ml-2 lg:gap-4 lg:ml-4'>
                 <div className='md:hidden justify-center content-center items-center'>
                   
                     <IoMenu className=" size-6.5 " onClick={menuhandler}/>
                 {/* Mobile menu - hidden on medium and larger screens */}
-                <div id='menu' className={`${menu ? 'flex' : 'hidden'} fixed z-3  top-0 left-0 h-dvh  w-dvw bg-white  flex-col justify-start items-start gap-4 p-4 box-border min-w-[200px] overflow-hidden border-0`}>
+                <div id='menu' className={`${menu ? 'flex' : 'hidden'} fixed z-50  top-0 left-0 h-dvh  w-dvw bg-white  flex-col justify-start items-start gap-4 p-4 box-border min-w-[200px] overflow-hidden border-0`}>
                         <div className='flex justify-end items-center w-full'>
                             <IoClose className='size-8' onClick={menuhandler}/>
                         </div>
@@ -113,7 +113,7 @@ function Navbar() {
                 
             </div>
             <div className='hidden md:flex flex-row justify-start content-center align-middle items-center gap-4 ml-2 lg:gap-4 lg:ml-4'>
-                  <Link href={'/Mobiles'}>
+                  <Link href='/Mobiles'>
                     <span className='text-[0.9em]  lg:text-1 hover:text-blue-500'>Mobiles</span>
                   </Link>
                   <Link href={'/Laptops'}>
@@ -155,27 +155,25 @@ function Navbar() {
                           <div className='flex flex-row justify-center items center gap-4'>
                             {/* login button and singup button if user not authenticated */}
                             {
-                              pathname!=="/signup"  &&
-                              <div>
-                                    <Link href={"/signup"} className='hover:cursor-pointer'>
-                                      <button className="bg-gray-200 text-black w-14 h-6.5 text-[0.9em] text-center rounded-md hover:cursor-pointer border border-gray-400">
-                                        SingUp
-                                      </button>
-                                    </Link>   
-                              </div>
-                            }
-                            {
-                              pathname!=="/login" &&
-                              <div>
-                             
-                                <Link href={"/login"} className='hover:cursor-pointer'>
-                                  <button className="bg-blue-500 text-white w-14 h-6.5 text-[0.9em] text-center rounded-md hover:cursor-pointer ">
-                                    Login
-                                  </button>
+                                pathname !== "/signup" &&
+                                <Link
+                                  href="/signup"
+                                  className="bg-gray-200 text-black w-14 h-6.5 text-[0.9em] rounded-md border border-gray-400 flex justify-center items-center"
+                                >
+                                  SignUp
                                 </Link>
-   
-                              </div>
-                            }
+                              }
+
+                              {
+                                pathname !== "/login" &&
+                                <Link
+                                  href="/login"
+                                  className="bg-blue-500 text-white w-14 h-6.5 text-[0.9em] rounded-md flex justify-center items-center"
+                                  
+                                > 
+                                  Login
+                                </Link>
+                              }
                         </div>
                       
                   }

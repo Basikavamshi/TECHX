@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import api from "../lib/axios_interceptor"
 import useStore from "../store/store";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 export default function LoginPage() {
 
@@ -10,7 +11,7 @@ export default function LoginPage() {
       useStore((state) => state.setuser);
     
   const user=useStore((state) => state.user) ;
-  
+  const router=useRouter();
   const [formData, setFormData] = useState({
     email: "",
     password: ""
@@ -32,7 +33,7 @@ export default function LoginPage() {
     e.preventDefault();
     api.post("/login/", formData).then(response => {
       setUser(response.data.user);
-      console.log("Login successful:", response.data.user);
+      router.push("/")
     }).catch(error => {
       setError("Invalid email or password");
       console.log("Login error:", error);
@@ -91,13 +92,23 @@ export default function LoginPage() {
             Login
           </button>
         </form>
-
-        <p className="text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <Link href="/signup" className="font-medium text-blue-600 hover:text-blue-700">
-            Sign up
-          </Link>
-        </p>
+        <div className="flex flex-col gap-2">
+            <p className="text-center text-sm text-gray-600">
+              Don't have an account?{" "}
+              <Link href="/signup" className="font-medium text-blue-600 hover:text-blue-700">
+                Sign up
+              </Link>
+            </p>
+            <p className="text-center text-sm text-gray-600">
+              OR
+            </p>
+            <p className="text-center text-sm text-gray-600">
+              forgot password? {" "}
+              <Link href="/login/forgot_password" className="font-medium text-blue-600 hover:text-blue-700">
+                recover
+              </Link>
+            </p>
+        </div>
         <p className="text-center text-sm text-red-600">
           {error}
         </p>

@@ -16,6 +16,12 @@ from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.exceptions import AuthenticationFailed
 from .serializers import RegisterSerializer
+from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
+from django.conf import settings
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 # Create your views here.
 
 
@@ -366,3 +372,50 @@ class RegisterView(APIView):
         
        
         return Response({"erro":serializer.errors}, status=400)
+
+
+class forgot_password(APIView):
+    def post(self, request):
+        email=request.data.get("email")
+        print(email)
+        try:
+            user=get_user_model().objects.get(email=email)
+            #uid
+            uid=urlsafe_base64_encode(force_bytes(user.pk))
+            #token
+            token=PasswordResetTokenGenerator().make_token(user)
+
+            reset_link=f"http://localhost:3001/Reset_Password/{uid}/{token}"
+            send_mail(
+                subject="Password Reset Request",
+                message=f"Click the link to reset your password: {reset_link}",
+                from_email=settings.EMAIL_HOST_USER,
+                recipient_list=[email],
+                fail_silently=False,
+            )
+            print("mail sent")
+        except get_user_model().DoesNotExist:
+            print("User does not exist")
+        
+        # logic to send reset password link to the email
+        return Response({"message":"Password reset link sent to your email if it exists in our system."})
+class ResetPasswordView(APIView):
+    def post(self, request,uidb64,token):
+        
+        new_password = request.data.get("new_password")
+
+        try:
+            uid = force_str(urlsafe_base64_decode(uidb64))
+            user = get_user_model().objects.get(pk=uid)
+            print(uid)
+            if not PasswordResetTokenGenerator().check_token(user, token):
+                print("invalid ")
+                return Response({"error": "Invalid or expired token"}, status=400)
+
+            user.set_password(new_password)
+            user.save()
+
+            return Response({"message": "Password reset successful"})
+        except (TypeError, ValueError, OverflowError, get_user_model().DoesNotExist):
+            print("except")
+            return Response({"error": "Invalid token"}, status=400)

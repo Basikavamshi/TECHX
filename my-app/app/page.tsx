@@ -8,8 +8,8 @@ import Categorys from "./Home_Components/Categorys";
 import LatestNews from "./Home_Components/LatestNews";
 export default function Home() {
   return (
-    <div className="relative flex flex-col bg-linear-to-b from-blue-50 to-gray-50 min-h-screen justify-top items-center box-border p-2.5 min-w-[200px] gap-4">
-      <div className=" grid grid-cols-1 grid-rows-1w-full self-center justify-self-center lg:mt-15 ">
+    <div className="relative flex flex-col bg-linear-to-b from-blue-50 to-gray-50 min-h-screen justify-top items-center box-border p-2.5 min-w-[200px]  gap-4">
+      <div className=" grid grid-cols-1 grid-rows-1 self-center justify-self-center lg:mt-15 ">
          <HeroSection/>
       </div>
       <div className="">
