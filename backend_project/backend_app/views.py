@@ -1,10 +1,10 @@
 from django.shortcuts import render
 from rest_framework import mixins, viewsets
 from django.http import HttpResponse
-from .models import Product,ProductSpecification
+from .models import Product, ProductColor, ProductConfiguration,ProductSpecification,ProductAssignmentSecion,ProductVariant,ProductImage
 from .serializers import ProductSerializer,SpecSerilaizer
 from .pagination import CustomPagination
-from django.db.models import Q
+from django.db.models import Q, Prefetch
 from rest_framework.filters import SearchFilter,OrderingFilter
 from .ProductFilter import ProductFilter
 from rest_framework.views import APIView
@@ -22,6 +22,8 @@ from django.conf import settings
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+
+
 # Create your views here.
 
 
@@ -52,7 +54,6 @@ class ProductSearchView(APIView):
         search = request.GET.get("search", "")
         search_after = request.GET.getlist("search_after")
         brand = request.GET.getlist("brand")
-
         min_price = request.GET.get("min_price")
         max_price = request.GET.get("max_price")
         sort = request.GET.get("sort", "price_asc")
@@ -263,6 +264,205 @@ class SearchSuggestion(APIView):
             "results": suggestions
         })
 
+class ProductDetailView(APIView):
+
+    def get_product(product,variant,color):
+        variants_specs = (
+            ProductAssignmentSecion.objects
+            .select_related("variant", "section")
+            .filter(
+                product=product,
+                variant=variant
+            )
+            .prefetch_related("section_items")
+        )
+
+        quick_specs = (
+            ProductSpecification.objects
+            .select_related("variant", "spec_type")
+            .filter(variant=variant)
+        )
+
+        # 4. Fetch images for the selected color
+        images_set = ProductImage.objects.filter(
+            product=product,
+            color=color
+        )
+
+        # Fetch the product with the filtered related data
+        product = (
+            Product.objects
+            .select_related("brand", "category")
+            .prefetch_related(
+                Prefetch(
+                    "product_sections",
+                    queryset=variants_specs,
+                    to_attr="full_specs"
+                ),
+                Prefetch(
+                    "specifications",
+                    queryset=quick_specs
+                ),
+                Prefetch(
+                    "images",
+                    queryset=images_set
+                )
+            )
+            .get(id=product.id)
+        )
+
+       
+        product_serializer = ProductSerializer(
+            product,
+            context={
+                "variant": str(variant.id),
+                "color_code": str(color.id)
+            }
+        )
+
+        return product_serializer.data
+
+        
+
+    def get(self,request):
+        product_id=request.query_params.get("product_id")
+        configuration_id=request.query_params.get("configuration_id")
+
+        variant=request.query_params.get("variant")
+        color_code=request.query_params.get("color_code")
+
+        if product_id is None:
+            return Response({"error": "Product ID is required"}, status=400)
+        if configuration_id is None:
+            return Response({"error":"Product Id is required"},status=400)
+        Productconfiguration=ProductConfiguration.objects.get(id=configuration_id)
+
+        
+        variants_specs=ProductAssignmentSecion.objects.select_related("variant","section").filter(variant=Productconfiguration.variant).prefetch_related("section_items")
+        
+
+        available_variants=Product.objects.prefetch_related("ProductConfiguration")
+
+
+       
+        quick_specs=ProductSpecification.objects.select_related("variant","spec_type").filter(variant=Productconfiguration.variant)
+
+        images_set=ProductImage.objects.filter(product=Productconfiguration.product,color=Productconfiguration.color)
+ 
+        product=Product.objects.select_related("brand","category").prefetch_related(Prefetch("product_sections",queryset=variants_specs,to_attr="full_specs"),Prefetch("specifications",queryset=quick_specs),Prefetch("images",queryset=images_set),"ProductConfiguration").get(id=product_id)
+        
+        product_serializer=ProductSerializer(product,context={
+            "variant":variant,"color_code":color_code
+        })
+
+        return Response (
+            product_serializer.data
+            )
+
+    def post(self, request):
+        product_id = request.data.get("product_id")
+        variant_id = request.data.get("variant_id")
+        color_id = request.data.get("color_id")
+
+        print("product_id:", product_id, "variant_id:", variant_id, "color_id:", color_id)
+
+        #  Validate the received IDs
+        if not all([product_id, variant_id, color_id]):
+            return Response(
+                {"error": "Product ID, variant ID and color ID are required"},
+                status=400
+            )
+
+        #  Find the selected configuration
+        try:
+            configuration = ProductConfiguration.objects.select_related(
+                "product", "variant", "color"
+            ).get(
+                product_id=product_id,
+                variant_id=variant_id,
+                color_id=color_id
+            )
+        except ProductConfiguration.DoesNotExist:
+            return Response(
+                {"error": "This product configuration is not available"},
+                status=404
+            )
+
+        product = configuration.product
+        variant = configuration.variant
+        color = configuration.color
+
+        #  Fetch specifications for the selected variant
+        variants_specs = (
+            ProductAssignmentSecion.objects
+            .select_related("variant", "section")
+            .filter(
+                product=product,
+                variant=variant
+            )
+            .prefetch_related("section_items")
+        )
+
+        quick_specs = (
+            ProductSpecification.objects
+            .select_related("variant", "spec_type")
+            .filter(variant=variant)
+        )
+
+        # 4. Fetch images for the selected color
+        images_set = ProductImage.objects.filter(
+            product=product,
+            color=color
+        )
+
+        # Fetch the product with the filtered related data
+        product = (
+            Product.objects
+            .select_related("brand", "category")
+            .prefetch_related(
+                Prefetch(
+                    "product_sections",
+                    queryset=variants_specs,
+                    to_attr="full_specs"
+                ),
+                Prefetch(
+                    "specifications",
+                    queryset=quick_specs
+                ),
+                Prefetch(
+                    "images",
+                    queryset=images_set
+                )
+            )
+            .get(id=product_id)
+        )
+
+       
+        product_serializer = ProductSerializer(
+            product,
+            context={
+                "variant": variant,
+                "color_code": str(color_id)
+            }
+        )
+
+        
+        return Response({
+            **product_serializer.data,
+            "configuration_id": configuration.id,
+            "variant_id": variant.id,
+            "color_id": color.id,
+            "price": configuration.price
+        })
+
+
+
+        
+
+        
+
+
+
 
 class LoginView(APIView):
     def post(self, request):
@@ -270,7 +470,7 @@ class LoginView(APIView):
         password = request.data.get("password")
         print(email,password)
         user = authenticate(email=email, password=password)
-        print(user)
+      
         if user is None:
             return Response({"error": "Invalid credentials"}, status=401)
 

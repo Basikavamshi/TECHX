@@ -1,16 +1,13 @@
 import React from 'react'
 import Image from "next/image";
+import Header from '../Shared_Components/header';
 function TrendingPage() {
   return (
     <div className=' flex flex-col justify-self-start items-start gap-4 w-dvw h-[400px] sm:h-[500px]  lg:h-[700px] lg:max-w-5xl  p-3 md2:p-4 md:p-8 box-border'>
         <div className='flex flex-row justify-between items-center w-full'>
-            <div className='flex flex-row items-center gap-1 sm2:gap-2'>
-                <svg width="3" height="20" viewBox="0 0 3 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="1.5" y1="31.5" x2="1.5" y2="1.5" stroke="#FF1803" strokeWidth="3" strokeLinecap="square"/>
-                </svg>
-                <span className='text-[0.9em] sm2:text-[1em] md2:text-[1.3em]'>Trending on this week</span>
-            </div>
             
+            <Header title="Trending on this week" />
+
         </div>
         <div className='grid grid-rows-[0.6fr_0.3fr] grid-cols-4 lg:grid-rows-3 lg:grid-cols-4 gap-2 sm:gap-4 w-full h-full p-1 pt-0 '>
 

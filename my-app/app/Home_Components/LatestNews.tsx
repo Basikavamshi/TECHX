@@ -3,17 +3,14 @@ import Image from 'next/image'
 import img1l from '../../public/img1l.jpg';
 import img2l from '../../public/img2l.jpg';
 import img3l from '../../public/img3l.jpg';
+import Header from '../Shared_Components/header';
 function LatestNews({value,header_name}:{value:string,header_name?:string}) {
   return (
     <div className='flex flex-col w-dvw h-fit  gap-4 p-3 md2:p-4 md:p-8 box-border lg:max-w-5xl '>
         {/* nav header*/}
         <div className='flex flex-row justify-between items-center w-full '>
-            <div className='flex flex-row items-center gap-1 sm2:gap-2'>
-                <svg width="3" height="20" viewBox="0 0 3 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="1.5" y1="31.5" x2="1.5" y2="1.5" stroke="#FF1803" strokeWidth="3" strokeLinecap="square"/>
-                </svg>
-                <span className='text-[0.9em] sm2:text-[1em] md2:text-[1.3em]'>{header_name}</span>
-            </div>
+            <Header title={header_name? header_name:"Latest News"} />
+            
             <div className={`${value=="Latest_News" ?"hidden":"flex"}  justify-center items-center`}>
                 <button className='text-[0.9em]'>View All</button>
             </div>

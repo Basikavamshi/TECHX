@@ -28,15 +28,24 @@ def bulk_index():
     for product in Product.objects.prefetch_related('images', 'specifications').all():
         index_product(product)
 def update_es():
- for product in Product.objects.all():
-    es.update(
-        index="products",
-        id=product.id,
-        doc={
-            "category": product.category.name
-        }
-    )
+    for product in Product.objects.prefetch_related("ProductConfiguration").all():
+        for i in product.ProductConfiguration.all():
+            es.update(
+                index="products",
+                id=product.id,
+                doc={
+                    "configuration_id":i.id
+                }
+            )
+            response = es.get(
+            index="products",
+            id=product.id
+            )
 
+            print(response["_source"])
+            print(product)
+            print(i.id)
+  
 
 def convert_words_to_numbers(text):
     words = text.split()

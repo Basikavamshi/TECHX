@@ -1,5 +1,5 @@
 "use client"
-import React from 'react'
+import React, { useState } from 'react'
 import Image from 'next/image'
 import { MdExpandMore } from "react-icons/md";
 import { BiMenu } from 'react-icons/bi'
@@ -7,14 +7,29 @@ import SamImg from "../../../public/samimg.avif"
 import { BsGraphUpArrow } from 'react-icons/bs';
 import { FaAmazon } from "react-icons/fa";
 import { TiArrowSortedDown } from "react-icons/ti";
+
 import { FiInfo } from "react-icons/fi";
-function ProductImage() {
+function ProductImage({img,available_variants,GetUpdatedData}:{img:string[] | null,available_variants:Record<string,Record<string,string>>[] | null,GetUpdatedData:(variant:Number,color:Number)=>void}) {
+  console.log("available variants",available_variants?.["colors"]);
+  const [colorMenu,setColorMenu]=useState(false);
+  const [variantMenu,setVariantMenu]=useState(false);
+  const [currenColor,setcurrentColor]=useState(0);
+  const [currentVariant,setcurrentVariant]=useState(0);
+
+  const handleVariantColorChange=(variant:Number,color:Number)=>{
+    console.log("Handling variant/color change:", variant, color);
+    setcurrentColor(color);
+    setcurrentVariant(variant);
+    GetUpdatedData(variant, color);
+  }
+
+  
   return (
     <div className='flex  flex-col bg-transparent gap-2 md:gap-4 box-border w-full h-full p-2 pt-0 '>
        {/* image */}
        <div className='flex items-center w-full h-full border-2 p-2 pl-0 pr-0 md:p-4 border-gray-200 bg-white box-border rounded-lg'>
             <div className='flex items-center relative w-full h-full aspect-4/3  '>
-                <Image src={SamImg} alt="mobile image" fill className='w-full h-full object-contain rounded-lg '/>
+                {img?.[0] && <Image src={img?.[0]} alt="mobile image" fill className='w-full h-full object-contain rounded-lg '/>}
             </div>
         </div>
         {/* variant and price */}
@@ -30,14 +45,53 @@ function ProductImage() {
                             bg-gradient-to-b from-gray-200 via-gray-200/50 to-transparent   rounded-r-lg'></div>
 
             <div className='flex flex-row gap-2 justify-between items-center'>
-                <div className='flex flex-row justify-center items-center border-[0.1em] border-gray-300 p-0.5 pl-4 pr-4 box-border rounded-md'>
-                        <span className='text-[0.9em] sm2:text-[1.1em] font-medium'>Varaint</span>
-                        <MdExpandMore className='inline size-5 sm2:size-6 ml-1 font-medium'/>
-                    
+                <div className='relative'>
+                    <div className='flex flex-row justify-center items-center border-[0.1em] border-gray-300 p-0.5 pl-4 pr-4 box-border rounded-md' onClick={()=>{setVariantMenu(!variantMenu)}}>
+                            <span className='text-[0.9em] sm2:text-[1.1em] font-medium'>Varaint</span>
+                            <MdExpandMore className='inline size-5 sm2:size-6 ml-1 font-medium'/>
+                        
+                    </div>
+
+                    {/* dropdown menu */}
+                    <div className={` ${variantMenu ? "":"hidden"} absolute bg-white top-full left-0 w-full border-[0.1em] border-gray-500 rounded-[0.3em] mt-1 h-max z-1 `} >
+                        {
+                                Object.entries(available_variants?.["variants"] || {"null":"null"}).map(([keys,values])=>{
+                                return(
+                                    <div className='flex flex-row justify-start items-center box-border p-2 hover:bg-gray-100 cursor-pointer' onClick={()=>handleVariantColorChange(Number(values["id"] ||1), currenColor)} >
+                                            <span className='text-[0.9em] font-medium'>{values["variant_name"]}</span>
+                                    </div>
+
+                                )
+                            }
+                            )
+
+                        }
+                    </div>
+
                 </div>
-                <div className='flex flex-row justify-center items-center border-[0.1em] border-gray-300 p-0.5 pl-4 pr-4 box-border rounded-md'>
-                    <span className='text-[0.9em] sm2:text-[1.1em] font-medium'>Color</span>
-                    <MdExpandMore className='inline size-5 sm2:size-6 ml-1 font-medium'/>
+
+                <div className='relative'>
+                    <div className=' flex flex-row justify-center items-center border-[0.1em] border-gray-300 p-0.5 pl-4 pr-4 box-border rounded-md' onClick={()=>{setColorMenu(!colorMenu)}}>
+                        <span className='text-[0.9em] sm2:text-[1.1em] font-medium'>Color</span>
+                        <MdExpandMore className='inline size-5 sm2:size-6 ml-1 font-medium'/>
+                    </div>
+
+                    {/* dropdown menu */}
+                    <div className={` ${colorMenu? "":"hidden"} absolute bg-white top-full left-0 w-full border-[0.1em] border-gray-500 rounded-[0.3em] mt-1 h-max z-1 `}>
+                        {
+                                Object.entries(available_variants?.["colors"] || {"null":"null"}).map(([keys,values])=>{
+                                return(
+                                    <div className='flex flex-row justify-start items-center box-border p-2 hover:bg-gray-100 cursor-pointer' onClick={()=>handleVariantColorChange(currentVariant, Number(values["id"] ||1))} >
+                                            <span className='text-[0.9em] font-medium'>{values["color"]}</span>
+                                    </div>
+
+                                )
+                            }
+                            )
+
+                        }
+                    </div>
+
                 </div>
             </div>
             <div className='flex flex-col justify-center gap-2 border-[0.1em] bg-gray-50 border-gray-200 p-2 box-border rounded-lg  '>

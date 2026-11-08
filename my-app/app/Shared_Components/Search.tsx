@@ -59,7 +59,7 @@ function Search({searchQuery,setSearchQuery,suggestions}:{suggestions:any,search
   useEffect(()=>{
     let data=JSON.parse(localStorage.getItem("data")) || [];
     setRecentSearches(data);
-  },[recentSearches])
+  },[])
 
 
 

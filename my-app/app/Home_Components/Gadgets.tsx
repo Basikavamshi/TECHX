@@ -1,16 +1,12 @@
 import React from 'react'
 import Image from 'next/image'
 import img from '../../public/iphone.png'
+import Header from '../Shared_Components/header'
 function Gadgets() {
   return (
     <div className='flex flex-col w-dvw h-full gap-4 p-3 md2:p-4 md:p-8 box-border lg:max-w-5xl'>
         <div className='flex flex-row justify-between items-center w-full '>
-            <div className='flex flex-row items-center gap-1 sm2:gap-2'>
-                <svg width="3" height="20" viewBox="0 0 3 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="1.5" y1="31.5" x2="1.5" y2="1.5" stroke="#FF1803" strokeWidth="3" strokeLinecap="square"/>
-                </svg>
-                <span className='text-[0.9em] sm2:text-[1em] md2:text-[1.3em]'>Latest Mobiles</span>
-            </div>
+            <Header title="Latest Mobiles" />
             <div className='flex justify-center items-center'>
                 <button className='text-[0.9em]'>see</button>
             </div>

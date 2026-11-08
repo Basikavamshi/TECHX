@@ -19,7 +19,7 @@ from django.urls import include, path
 from django.conf.urls.static import static
 from django.conf import settings
 from rest_framework.routers import DefaultRouter
-from backend_app.views import Products_Template,ProductSearchView,SearchSuggestion,RefreshView,LogoutView,LoginView,RegisterView,forgot_password,ResetPasswordView
+from backend_app.views import Products_Template,ProductSearchView,SearchSuggestion,RefreshView,LogoutView,LoginView,RegisterView,forgot_password,ResetPasswordView,ProductDetailView
 
 router=DefaultRouter()
 router.register('products',Products_Template,basename='products')
@@ -35,6 +35,7 @@ urlpatterns = [
     path("register/", RegisterView.as_view()),
     path("forgot-password/", forgot_password.as_view()),
     path("reset-password/<uidb64>/<token>/", ResetPasswordView.as_view(), name="reset-password"),
+    path("product-detail/", ProductDetailView.as_view(), name="product-detail"),
 
 ]
 

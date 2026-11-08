@@ -143,9 +143,13 @@ function Navbar() {
                   {
                       isAuthenticated ? 
                         <div className='relative' ref={ref}>
-                          <Link href="/Profile">
-                            <CircleUser className="size-6.5 lg:size-7 hover:text-blue-500" onClick={()=>setOpenProfile(true)}/>
-                          </Link>
+                          <button
+                            type="button"
+                            aria-label="Open profile menu"
+                            onClick={() => setOpenProfile((isOpen) => !isOpen)}
+                          >
+                            <CircleUser className="size-6.5 lg:size-7 hover:text-blue-500" />
+                          </button>
                           {/*profile section*/}
                           <Profile OpenProfile={OpenProfile}/>
                           

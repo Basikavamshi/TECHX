@@ -23,6 +23,12 @@ class ProductVideoInline(admin.TabularInline):
     model = ProductVideo
     extra = 1
 
+
+class ProductVariantInline(admin.TabularInline):
+    model = ProductVariant
+    extra = 1
+
+
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
     model = User
@@ -247,3 +253,61 @@ class ComparisonHistoryAdmin(admin.ModelAdmin):
         "product3",
         "created_at"
     )
+@admin.register(ProductAssignmentSecion)
+class ProductAssignmentSecion(admin.ModelAdmin):
+
+    list_display=(
+        "product",
+        "section",
+        "order"
+    )
+
+@admin.register(ProductSpecsSection)
+class ProductSpecsSectionAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "category",
+        "title",
+        "order"
+    )
+
+    list_filter = ("category",)
+
+@admin.register(ProductSpecsSectionItem)
+class ProductSpecsSectionItemAdmin(admin.ModelAdmin):
+    list_display = (
+        "section",
+        "key",
+        "value"
+    )
+
+    list_filter = ("section",)
+
+@admin.register(ProductVariant)
+class ProductVariantAdmin(admin.ModelAdmin):
+    list_display = (
+        "category",
+        "variant_name",
+        "variant_value"
+    )
+
+    list_filter = ("category",)
+
+@admin.register(ProductColor)
+class ProductColorAdmin(admin.ModelAdmin):
+    list_display = (
+        "color_name",
+        "color_code"
+    )
+    list_filter = ("color_name",)
+
+@admin.register(ProductConfiguration)
+class ProductConfiguration(admin.ModelAdmin):
+    list_display = (
+        "product",
+        "variant",
+        "color",
+        "price"
+    )
+
+    list_filter = ("variant",)

@@ -17,6 +17,7 @@ import { RiAddBoxLine } from "react-icons/ri";
 import axios from 'axios';
 import Pagination from "../../Shared_Components/Pagination"
 import { useEffect ,useRef} from 'react';
+import {useRouter} from "next/navigation";
 
 function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any; searchQuery: string,setSuggestions:any }) {
   const [dropdown,setdropdown]=useState<number | null>(null);
@@ -39,6 +40,7 @@ function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any;
   const handleStoreDropdown=(id:number)=>{
     setStoreDropdown(prev => (prev === id ? null : id));
     }
+  const router=useRouter();
 
 //   const buildUrl = () => {
 //         let url = `http://127.0.0.1:8000/api/products/?page=${currentPage}`;
@@ -102,6 +104,7 @@ function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any;
 
         setMobileData(res.data.results);
         setCursor(res.data.next_cursor);
+        console.log(res.data.results);
     };
 
     
@@ -159,7 +162,11 @@ function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any;
     
 
     
-
+  const openProductDetail = (productId: number, configurationId: number) => {
+    console.log("clicking")
+    router.push(`/Mobile_Page/${productId}/${configurationId}`);
+    console.log("routing");
+  }
 
   
   return (
@@ -168,11 +175,11 @@ function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any;
         MobleData.map((mobile,key)=>{
             return(
        
-        <div className=' relative flex flex-col  rounded-[0.5em] border-2 border-gray-300 w-full h-max   gap-2 box-border p-2 pb-0 pl-0 pr-0  bg-white' key={key}>
+        <div className=' relative flex flex-col  rounded-[0.5em] border-2 border-gray-300 w-full h-max   gap-2 box-border p-2 pb-0 pl-0 pr-0  bg-white' key={key} onClick={() => openProductDetail(mobile.id, mobile.configuration_id)}>
 
            <div className='absolute top-1 md:top-2 right-2'>
              <div className='relative'>
-              <IoMdMore className='size-6 cursor-pointer' onClick={() => handledropdown(key)}/>
+              <IoMdMore className='size-6 cursor-pointer' onClick={(e) => { e.stopPropagation(); handledropdown(key); }}/>
               {/* dropdown  */}
               <div className={`absolute bg-white top-full right-full border-[0.1em] border-gray-500 rounded-[0.3em] w-max h-max ${dropdown === key ? 'block' : 'hidden'}`}>
                  <div className='flex flex-row justify-start items-center box-border p-2'>
@@ -239,7 +246,7 @@ function Cards({ filteredData,searchQuery ,setSuggestions}: { filteredData: any;
            <div className='flex flex-row justify-between items-center gap-2 sm2:gap-4 border-t p-2 sm2:p-4  box-border  '>
               <div className='flex flex-row gap-2 sm2:gap-4 justify-start items-center'>
                     <div className='relative'>
-                    <div className='flex flex-row gap-2 justify-center items-center border border-grey rounded-2xl box-border p-1 cursor-pointer' onClick={()=>handleStoreDropdown(key)}>
+                    <div className='flex flex-row gap-2 justify-center items-center border border-grey rounded-2xl box-border p-1 cursor-pointer' onClick={(e) => { e.stopPropagation(); handleStoreDropdown(key); }}>
                         <FaAmazon className='size-4 sm2:size-5' color="#FF9900"/>
                         <span className='text-[0.8em] sm2:text-1'>amazon</span>
                         <TiArrowSortedDown className='size-4' color="grey"/>

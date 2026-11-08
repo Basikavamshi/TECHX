@@ -52,9 +52,6 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 
-
-
-
 class BaseModel(models.Model):
 
     id = models.BigAutoField(primary_key=True)
@@ -113,23 +110,60 @@ class Product(BaseModel):
     def __str__(self):
         return self.name
 
+#product variants
+
+class ProductVariant(BaseModel):
+
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="variants")
+
+    variant_name = models.CharField(max_length=100)
+
+    variant_value = models.CharField(max_length=100)
+
+    attributes=models.JSONField(default=dict, blank=True,null=True)
+
+    def __str__(self):
+        return f"{self.category.name} - {self.variant_name}: {self.variant_value}"
+
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "category",
+                    "variant_name",
+                    "variant_value"
+                ],
+                name="unique_category_variant"
+            )
+        ]
+#prodcut colors
+
+class ProductColor(BaseModel):
+    product=models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="product_colors",null=True,blank=True
+    )
+
+    color_name=models.CharField(max_length=100)
+
+    color_code=models.CharField(max_length=7)  # Hex color code
+
+    def __str__(self):
+        return f"{self.product.name} - {self.color_name}"
 
 # ------------------------------------------------
 # PRODUCT IMAGES (MULTIPLE IMAGES)
 # ------------------------------------------------
 
 class ProductImage(BaseModel):
-
-    product = models.ForeignKey(
-        Product,
-        on_delete=models.CASCADE,
-        related_name="images"
-    )
-
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images",null=True,blank=True)
+    color=models.ForeignKey(ProductColor,on_delete=models.CASCADE,related_name="color_images",null=True,blank=True)
     image = models.ImageField(upload_to="products/",null=True,blank=True)
     image_url=models.URLField(null=True,blank=True)
     def __str__(self):
-        return f"{self.product.name} Image"
+        return f"{self.image} Image"
 
 
 # ------------------------------------------------
@@ -146,6 +180,7 @@ class SpecificationType(BaseModel):
         return self.name
 
 
+
 # ------------------------------------------------
 # PRODUCT SPECIFICATIONS
 # ------------------------------------------------
@@ -158,16 +193,113 @@ class ProductSpecification(BaseModel):
         related_name="specifications"
     )
 
+    variant=models.ForeignKey(ProductVariant, on_delete=models.CASCADE, related_name="specifications",null=True,blank=True)
+
     spec_type = models.ForeignKey(
         SpecificationType,
         on_delete=models.CASCADE
     )
 
     value = models.CharField(max_length=200)
+    
 
     def __str__(self):
         return f"{self.product.name} - {self.spec_type.name}"
+    
+class ProductSpecsSection(BaseModel):
 
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name="specs_category",null=True,blank=True
+    )
+
+    title = models.CharField(max_length=200)
+    order = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.title}"
+    
+class ProductAssignmentSecion(BaseModel):
+    product=models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="product_sections",null=True,blank=True
+    )
+
+    variant=models.ForeignKey(ProductVariant,related_name="product_variant",null=True,blank=True,on_delete=models.CASCADE)
+
+    section = models.ForeignKey(
+        ProductSpecsSection,
+        on_delete=models.CASCADE,
+        related_name="global_section",null=True,blank=True
+    )
+
+
+    order = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.section.title} - {self.product.name} - {self.variant.variant_value if self.variant else 'No Variant'}"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "section","variant"],
+                name="unique_assignment_section_key"
+            )
+        ]
+
+class ProductSpecsSectionItem(BaseModel):
+    
+    section = models.ForeignKey(
+        ProductAssignmentSecion,
+        on_delete=models.CASCADE,
+        related_name="section_items"
+    )
+
+    key = models.CharField(max_length=200)
+
+    value = models.CharField(max_length=200)
+
+    order = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.key}"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["section", "key"],
+                name="unique_section_key"
+            )
+        ]
+
+
+    
+#price configuration
+
+class ProductConfiguration(BaseModel):
+    product=models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="ProductConfiguration",null=True,blank=True
+    )
+
+    variant=models.ForeignKey(ProductVariant,null=True,blank=True,on_delete=models.CASCADE)
+
+    color=models.ForeignKey(ProductColor,null=True,blank=True,on_delete=models.CASCADE)
+
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "variant","color"],
+                name="unique_product_variant_color"
+            )
+        ]
+
+
+    
 
 # ------------------------------------------------
 # PRODUCT REVIEWS
